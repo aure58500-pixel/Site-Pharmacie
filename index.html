@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pharmacie du Parc | Votre santé, notre priorité</title>
+  <meta name="description" content="Pharmacie du Parc : conseil, ordonnances, parapharmacie, homéopathie, orthopédie et vaccination. Une équipe de pharmaciens à votre écoute.">
+  <meta name="theme-color" content="#0b6b4f">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader__cross" aria-hidden="true"></div>
+    <p>Chargement de la pharmacie...</p>
+  </div>
+
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="site-header" id="haut">
+    <a class="brand" href="#accueil" aria-label="Pharmacie du Parc, accueil">
+      <span class="brand__cross" aria-hidden="true"></span>
+      <span class="brand__name">Pharmacie du Parc</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="#services">Services</a>
+      <a href="#produits">Produits</a>
+      <a href="#engagements">Engagements</a>
+      <a href="#contact" class="nav__cta">Nous contacter</a>
+    </nav>
+  </header>
+
+  <noscript>
+    <div class="noscript">JavaScript est désactivé : l'animation 3D n'est pas disponible, mais toutes les informations de la pharmacie restent accessibles ci-dessous.</div>
+  </noscript>
+  <div class="fallback-note" id="fallback-note" hidden>
+    L'affichage 3D n'est pas disponible sur cet appareil. Voici la version simplifiée du site.
+  </div>
+
+  <main id="contenu">
+    <section class="section hero" id="accueil" data-scene="0" aria-labelledby="hero-titre">
+      <div class="hero__content">
+        <p class="eyebrow">Pharmacie d'officine · Centre-ville</p>
+        <h1 id="hero-titre">Votre santé,<br><span class="accent">notre priorité</span></h1>
+        <p class="lead">Une équipe de pharmaciens passionnés vous accueille, vous conseille et vous accompagne au quotidien, avec la précision d'un laboratoire et la chaleur d'une pharmacie de quartier.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#services">Découvrir nos services</a>
+          <a class="btn btn--ghost" href="#contact">Horaires et accès</a>
+        </div>
+        <ul class="hero__stats" aria-label="Chiffres clés">
+          <li><strong>25 ans</strong><span>d'expérience</span></li>
+          <li><strong>12 000</strong><span>références</span></li>
+          <li><strong>6j/7</strong><span>ouverte</span></li>
+        </ul>
+      </div>
+      <a class="scroll-hint" href="#services" aria-label="Faire défiler vers les services"><span></span></a>
+    </section>
+
+    <section class="section" id="services" data-scene="1" aria-labelledby="services-titre">
+      <div class="section__head" data-reveal>
+        <p class="eyebrow">Nos services</p>
+        <h2 id="services-titre">Un accompagnement complet, du comptoir à la maison</h2>
+      </div>
+      <div class="grid grid--3">
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">💬</span>
+          <h3>Conseil personnalisé</h3>
+          <p>Un entretien confidentiel pour choisir le bon traitement, comprendre ses effets et bien l'utiliser.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">📋</span>
+          <h3>Ordonnances</h3>
+          <p>Préparation rigoureuse, tiers payant, renouvellements et préparations magistrales sur demande.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">🧴</span>
+          <h3>Parapharmacie</h3>
+          <p>Dermocosmétique, hygiène, nutrition et bien-être sélectionnés pour leur efficacité.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">🌿</span>
+          <h3>Homéopathie</h3>
+          <p>Granules, plantes et huiles essentielles, avec des conseils adaptés à chaque âge.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">🦿</span>
+          <h3>Orthopédie</h3>
+          <p>Ceintures, orthèses, bas de contention et matériel médical, avec essayage en cabine.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">💉</span>
+          <h3>Vaccination</h3>
+          <p>Grippe, Covid-19 et autres vaccins réalisés par nos pharmaciens, sur rendez-vous ou sans.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="produits" data-scene="2" aria-labelledby="produits-titre">
+      <div class="section__head" data-reveal>
+        <p class="eyebrow">Univers produits</p>
+        <h2 id="produits-titre">Des gammes choisies avec exigence</h2>
+        <p class="lead">Chaque produit est sélectionné par notre équipe pour sa qualité, sa traçabilité et son rapport bénéfice/prix.</p>
+      </div>
+      <div class="grid grid--4">
+        <article class="card card--tile" data-reveal><h3>Médicaments</h3><p>Prescription et conseil, sans rupture grâce à nos stocks.</p></article>
+        <article class="card card--tile" data-reveal><h3>Dermocosmétique</h3><p>Soins du visage, du corps et solaires pour toutes les peaux.</p></article>
+        <article class="card card--tile" data-reveal><h3>Bébé et maternité</h3><p>Lait, soins et puériculture pour les premiers mois.</p></article>
+        <article class="card card--tile" data-reveal><h3>Nutrition et sport</h3><p>Compléments, vitamines et solutions pour votre énergie.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="engagements" data-scene="3" aria-labelledby="eng-titre">
+      <div class="section__head" data-reveal>
+        <p class="eyebrow">Équipe et engagements</p>
+        <h2 id="eng-titre">Des professionnels de santé à votre service</h2>
+      </div>
+      <div class="grid grid--3">
+        <article class="card" data-reveal>
+          <h3>Une équipe diplômée</h3>
+          <p>Quatre pharmaciens et six préparateurs, formés en continu pour vous apporter une expertise à jour.</p>
+        </article>
+        <article class="card" data-reveal>
+          <h3>Écoute et confidentialité</h3>
+          <p>Un espace de confidentialité pour parler librement de votre santé, sans attente ni jugement.</p>
+        </article>
+        <article class="card" data-reveal>
+          <h3>Engagement local</h3>
+          <p>Livraison à domicile pour les personnes fragiles, recyclage des médicaments non utilisés et prévention dans le quartier.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="contact" data-scene="4" aria-labelledby="contact-titre">
+      <div class="section__head" data-reveal>
+        <p class="eyebrow">Horaires et contact</p>
+        <h2 id="contact-titre">Venez nous voir, ou écrivez-nous</h2>
+      </div>
+      <div class="contact">
+        <div class="card" data-reveal>
+          <h3>Horaires d'ouverture</h3>
+          <p class="open-status" id="open-status" aria-live="polite"></p>
+          <table class="hours">
+            <caption class="sr-only">Horaires d'ouverture de la pharmacie</caption>
+            <tbody>
+              <tr data-day="1"><th scope="row">Lundi</th><td>8h30 - 19h30</td></tr>
+              <tr data-day="2"><th scope="row">Mardi</th><td>8h30 - 19h30</td></tr>
+              <tr data-day="3"><th scope="row">Mercredi</th><td>8h30 - 19h30</td></tr>
+              <tr data-day="4"><th scope="row">Jeudi</th><td>8h30 - 19h30</td></tr>
+              <tr data-day="5"><th scope="row">Vendredi</th><td>8h30 - 19h30</td></tr>
+              <tr data-day="6"><th scope="row">Samedi</th><td>9h00 - 18h00</td></tr>
+              <tr data-day="0"><th scope="row">Dimanche</th><td>Fermé (pharmacie de garde : 3237)</td></tr>
+            </tbody>
+          </table>
+          <address>
+            <p><strong>Pharmacie du Parc</strong><br>12 avenue du Parc<br>75000 Ville exemple</p>
+            <p>Téléphone : <a href="tel:+33100000000">01 00 00 00 00</a><br>
+            Courriel : <a href="mailto:contact@pharmacie-du-parc.example">contact@pharmacie-du-parc.example</a></p>
+          </address>
+        </div>
+        <form class="card form" id="contact-form" novalidate data-reveal>
+          <h3>Un message pour l'équipe</h3>
+          <div class="field">
+            <label for="nom">Nom et prénom</label>
+            <input id="nom" name="nom" type="text" autocomplete="name" required aria-describedby="nom-err">
+            <p class="error" id="nom-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="email">Adresse e-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err">
+            <p class="error" id="email-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="message">Votre message</label>
+            <textarea id="message" name="message" rows="4" required aria-describedby="message-err"></textarea>
+            <p class="error" id="message-err" role="alert"></p>
+          </div>
+          <p class="form__note">N'indiquez pas d'informations médicales sensibles. En cas d'urgence, appelez le 15.</p>
+          <button class="btn btn--primary" type="submit">Envoyer le message</button>
+          <p class="form__ok" id="form-ok" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Pharmacie du Parc</strong> · 12 avenue du Parc, 75000 Ville exemple · 01 00 00 00 00</p>
+    <p class="small">Mentions légales : site fictif de démonstration. Pharmacien titulaire : Nom Prénom (exemple), n° d'inscription à l'Ordre : 000000. Les informations de ce site ne remplacent pas l'avis d'un professionnel de santé. Les médicaments ne sont pas des produits comme les autres : lisez attentivement la notice.</p>
+    <p class="small">© 2025 Pharmacie du Parc. Tous droits réservés. <a href="#haut">Retour en haut</a></p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
