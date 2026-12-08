@@ -1,107 +1,113 @@
 import * as THREE from 'three';
 
-/** Detecte la disponibilite de WebGL sans lever d'exception. */
 export function hasWebGL() {
   try {
-    const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-  } catch (e) {
+    const canvas = document.createElement('canvas');
+    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+  } catch {
     return false;
   }
 }
 
-/** Cree le renderer, la scene, la camera et les lumieres. */
-export async function createScene(canvas) {
+function detectQuality(reduced) {
+  if (reduced) return 'low';
+  const memory = navigator.deviceMemory || 4;
+  const cores = navigator.hardwareConcurrency || 4;
+  const compact = window.innerWidth < 720;
+  return compact || memory <= 2 || cores <= 2 ? 'low' : memory >= 8 && cores >= 6 ? 'high' : 'medium';
+}
+
+export async function createScene(canvas, { reduced = false } = {}) {
   if (!hasWebGL()) throw new Error('WebGL indisponible');
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const quality = detectQuality(reduced);
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: quality !== 'low',
+    alpha: false,
+    powerPreference: 'high-performance',
+    stencil: false
+  });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = quality !== 'low';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const bg = new THREE.Color(0x04251d);
-  renderer.setClearColor(bg, 1);
+  const background = new THREE.Color(0x031d17);
+  renderer.setClearColor(background, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(bg, 14, 48);
+  scene.fog = new THREE.FogExp2(background, 0.027);
 
-  const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 120);
-  camera.position.set(0, 2, 9);
+  const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 140);
+  camera.position.set(0, 2.6, 10);
 
-  // Environnement pour les reflets (facultatif)
   try {
     const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
     const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = environment.texture;
     pmrem.dispose();
-  } catch (e) {
-    console.warn('Environnement de reflets indisponible', e);
+  } catch (error) {
+    console.warn('Environnement de reflets indisponible', error);
   }
 
-  // Lumieres
-  const hemi = new THREE.HemisphereLight(0xcffff0, 0x06382b, 0.9);
-  scene.add(hemi);
-
-  const key = new THREE.DirectionalLight(0xffffff, 2.2);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.camera.left = -14;
-  key.shadow.camera.right = 14;
-  key.shadow.camera.top = 14;
-  key.shadow.camera.bottom = -14;
+  const hemi = new THREE.HemisphereLight(0xd7fff0, 0x02110d, 1.1);
+  const key = new THREE.DirectionalLight(0xffffff, 2.6);
+  key.castShadow = quality !== 'low';
+  key.shadow.mapSize.set(quality === 'high' ? 1536 : 1024, quality === 'high' ? 1536 : 1024);
+  key.shadow.camera.left = -13;
+  key.shadow.camera.right = 13;
+  key.shadow.camera.top = 13;
+  key.shadow.camera.bottom = -13;
   key.shadow.camera.near = 1;
-  key.shadow.camera.far = 50;
+  key.shadow.camera.far = 55;
   key.shadow.bias = -0.0004;
-  scene.add(key, key.target);
 
-  const greenLight = new THREE.PointLight(0x3dffb0, 40, 22, 2);
-  const warmLight = new THREE.PointLight(0xffc857, 18, 22, 2);
-  scene.add(greenLight, warmLight);
-
-  const lights = { hemi, key, greenLight, warmLight };
+  const greenLight = new THREE.PointLight(0x30f5a6, 55, 24, 2);
+  const warmLight = new THREE.PointLight(0xffcc70, 20, 20, 2);
+  const rimLight = new THREE.PointLight(0x64a6ff, 16, 18, 2);
+  scene.add(hemi, key, key.target, greenLight, warmLight, rimLight);
+  const lights = { hemi, key, greenLight, warmLight, rimLight };
 
   function resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const pixelRatioLimit = quality === 'high' ? 1.75 : quality === 'medium' ? 1.5 : 1.15;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize, { passive: true });
 
-  // Boucle de rendu
   const clock = new THREE.Clock();
   const callbacks = [];
   let running = false;
-  let raf = 0;
+  let frameId = 0;
 
   function frame() {
     if (!running) return;
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
-    for (const cb of callbacks) cb(t, dt);
+    frameId = requestAnimationFrame(frame);
+    const delta = Math.min(clock.getDelta(), 0.05);
+    callbacks.forEach((callback) => callback(clock.elapsedTime, delta));
     renderer.render(scene, camera);
   }
 
   return {
-    THREE, renderer, scene, camera, lights,
-    onFrame(cb) { callbacks.push(cb); },
+    renderer, scene, camera, lights, quality,
+    onFrame(callback) { callbacks.push(callback); },
     start() {
       if (running) return;
       running = true;
       clock.getDelta();
-      raf = requestAnimationFrame(frame);
+      frameId = requestAnimationFrame(frame);
     },
-    stop() {
-      running = false;
-      cancelAnimationFrame(raf);
-    },
+    stop() { running = false; cancelAnimationFrame(frameId); },
     renderOnce() { renderer.render(scene, camera); },
+    dispose() { this.stop(); window.removeEventListener('resize', resize); renderer.dispose(); },
     get running() { return running; }
   };
 }
